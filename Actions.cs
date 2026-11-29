@@ -59,37 +59,48 @@ public static class Actions
     }
 
     // Игрок использует предмет из сумки. number — номер предмета, как его видит игрок:
-    // первый предмет в сумке — номер 1, второй — номер 2 и так далее.
-    //   — зелье лечит и исчезает из сумки;
-    //   — оружие игрок берёт в руки; оружие, которое было в руках, возвращается в сумку;
-    //   — ключ использовать нельзя: он сам сработает на выходе.
-    public static string UseItem(Game game, int number)
+// первый предмет в сумке — номер 1, второй — номер 2 и так далее.
+//   - зелье лечит и исчезает из сумки;
+//   - оружие игрок берёт в руки; оружие, которое было в руках, возвращается в сумку;
+//   - броню игрок надевает; броня, которая была надета, возвращается в сумку;
+//   - ключ использовать нельзя: он сам сработает на выходе.
+public static string UseItem(Game game, int number)
+{
+    Player player = game.Player;
+    int index = number - 1;       // в массиве счёт с 0, а игрок считает с 1
+
+    Item item = player.Bag.Get(index);
+    if (item == null)
+        return "В сумке нет предмета с номером " + number + ".";
+
+    if (item.Kind == Item.Potion)
     {
-        Player player = game.Player;
-        int index = number - 1;                 // в массиве счёт с 0, а игрок считает с 1
+        player.Bag.RemoveAt(index);
+        player.Heal(item.Power);
+        return "Вы выпили: " + item.Name + ". Здоровье: " + player.Health + ".";
+    }
 
-        Item item = player.Bag.Get(index);
-        if (item == null)
-            return "В сумке нет предмета с номером " + number + ".";
+    if (item.Kind == Item.Weapon)
+    {
+        Item old = player.Weapon;
+        player.Bag.RemoveAt(index);
+        player.Equip(item);
+        if (old != null)
+            player.Bag.Add(old);
+        return "Вы взяли в руки: " + item.Name + ". Атака: " + player.Attack + ".";
+    }
 
-        if (item.Kind == Item.Potion)
-        {
-            player.Bag.RemoveAt(index);
-            player.Heal(item.Power);
-            return "Вы выпили: " + item.Name + ". Здоровье: " + player.Health + ".";
-        }
+    if (item.Kind == Item.Armor)
+    {
+        Item old = player.Shield;
+        player.Bag.RemoveAt(index);
+        player.EquipShield(item);
+        if (old != null)
+            player.Bag.Add(old);
+        return "Вы надели: " + item.Name + ". Броня: " + player.Armor + ".";
+    }
 
-        if (item.Kind == Item.Weapon)
-        {
-            Item old = player.Weapon;
-            player.Bag.RemoveAt(index);
-            player.Equip(item);
-            if (old != null)
-                player.Bag.Add(old);
-            return "Вы взяли в руки: " + item.Name + ". Атака: " + player.Attack + ".";
-        }
-
-        return item.Name + ": этот предмет нельзя использовать.";
+    return item.Name + ": этот предмет нельзя использовать.";
     }
 
     // Покупка товара номер number. Покупать можно, только стоя на клетке торговца.

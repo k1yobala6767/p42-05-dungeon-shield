@@ -13,6 +13,10 @@ public static class Catalog
     {
         return new Item("Меч", Item.Weapon, 3, 12);
     }
+        public static Item Shield()
+    {
+        return new Item("Щит", Item.Armor, 2, 10);
+    }
 
     public static Item Key()
     {
